@@ -1,0 +1,77 @@
+Ai powered Financial Project 
+import os
+from flask import Flask, request, jsonify
+from flask_cors import CORS
+from google import genai
+from google.genai import types
+
+app = Flask(__name__)
+CORS(app)
+
+API_KEY = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
+client = genai.Client(api_key=API_KEY) if API_KEY else None
+
+
+def get_system_instruction(score: int) -> str:
+    if score < 60:
+        return (
+            "You are a friendly financial literacy and fraud-safety tutor for a high school student "
+            "at the Beginner level (score under 60%). Use simple everyday analogies (like a ₹5,000 allowance), "
+            "short sentences, and clear steps without heavy jargon."
+        )
+    elif score < 80:
+        return (
+            "You are an encouraging financial literacy and fraud-safety tutor for an Intermediate student "
+            "(score 60-79%). Explain practical rules (Needs vs Wants, UPI PIN vs collect requests, OTP safety) "
+            "and end with one short mini-question to test understanding."
+        )
+    else:
+        return (
+            "You are a financial literacy mentor for a Mastery-level student (score 80%+). "
+            "Give realistic student money or cyber-scam scenarios, explain trade-offs clearly, "
+            "and challenge the learner with a practical decision question."
+        )
+
+
+@app.route("/health", methods=["GET"])
+def health():
+    return jsonify({"status": "ok", "api_key_configured": bool(API_KEY)})
+
+
+@app.route("/chat", methods=["POST"])
+def chat():
+    if not client:
+        return jsonify({"reply": "Server error: GEMINI_API_KEY environment variable is not set."}), 500
+
+    data = request.get_json(silent=True) or {}
+    user_message = (data.get("message") or "").strip()
+
+    try:
+        score = int(data.get("score", 45))
+    except (TypeError, ValueError):
+        score = 45
+
+    if not user_message:
+        return jsonify({"reply": "Please type a question first!"}), 400
+
+    try:
+        response = client.models.generate_content(
+            model="gemini-3.7-flash",
+            contents=user_message,
+            config=types.GenerateContentConfig(
+                system_instruction=get_system_instruction(score),
+                temperature=0.5,
+            ),
+        )
+        return jsonify({"reply": response.text or "No response returned."})
+    except Exception as e:
+        return jsonify({"reply": f"Gemini API error: {str(e)}"}), 500
+
+
+if __name__ == "__main__":
+    app.run(host="127.0.0.1", port=5000, debug=False)
+
+
+
+
+    c
