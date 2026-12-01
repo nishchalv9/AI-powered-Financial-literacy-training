@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinLearn AI — Student Financial Literacy</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --accent: #0d9488;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.5; }
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 24px 20px;
+      text-align: center;
+    }
+    header h1 { margin: 0 0 6px; font-size: 1.7rem; }
+    header p { margin: 0; opacity: 0.9; font-size: 0.95rem; }
+    .container {
+      max-width: 960px;
+      margin: 24px auto;
+      padding: 0 16px 40px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .card h2 { margin-top: 0; font-size: 1.15rem; color: var(--primary-dark); }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: #dbeafe;
+      color: var(--primary-dark);
+      margin-bottom: 10px;
+    }
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    button:hover { background: var(--primary-dark); }
+    .btn-secondary { background: var(--accent); }
+    .btn-secondary:hover { background: #0f766e; }
+    .quiz-q { margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px dashed var(--border); }
+    .quiz-q p { margin: 0 0 6px; font-weight: 600; font-size: 0.92rem; }
+    label { display: block; font-size: 0.88rem; margin: 3px 0; cursor: pointer; }
+    .slider-row { margin-bottom: 10px; }
+    .slider-row label { display: flex; justify-content: space-between; font-weight: 500; }
+    input[type="range"] { width: 100%; }
+    .chat-box {
+      height: 210px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      background: #f8fafc;
+      margin-bottom: 10px;
+      font-size: 0.88rem;
+    }
+    .msg { margin-bottom: 8px; padding: 7px 10px; border-radius: 8px; }
+    .msg.user { background: #dbeafe; margin-left: 24px; }
+    .msg.bot { background: #e2e8f0; margin-right: 24px; }
+    .chat-input { display: flex; gap: 8px; }
+    .chat-input input {
+      flex: 1;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+    .feedback { margin-top: 10px; padding: 10px; border-radius: 8px; background: #f1f5f9; font-size: 0.88rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>FinLearn AI — Smart Money Skills for Students</h1>
+    <p>Learn • Practise • Grow — Adaptive AI Tutor, ₹5,000 Budget Simulator &amp; Scam Check</p>
+  </header>
+
+  <main class="container">
+    <!-- 1. DIAGNOSTIC QUIZ & PROGRESS -->
+    <section class="card">
+      <span class="badge" id="levelBadge">Level: Beginner (40%)</span>
+      <h2>1. Quick Money Check &amp; Progress</h2>
+      <div class="quiz-q">
+        <p>Q1. Someone texts you: "Click this link to claim ₹500 cashback, enter your UPI PIN." What is it?</p>
+        <label><input type="radio" name="q1" value="1"> A UPI scam red flag (never share/enter PIN to receive money)</label>
+        <label><input type="radio" name="q1" value="0"> A normal bank reward</label>
+      </div>
+      <div class="quiz-q">
+        <p>Q2. Out of a ₹5,000 monthly allowance, which split matches a healthy student plan?</p>
+        <label><input type="radio" name="q2" value="1"> ₹2,500 Needs, ₹1,000 Wants, ₹1,000 Savings, ₹500 Emergency</label>
+        <label><input type="radio" name="q2" value="0"> ₹4,500 Wants, ₹500 Needs, ₹0 Savings</label>
+      </div>
+      <div class="quiz-q">
+        <p>Q3. How does compound interest affect savings over time?</p>
+        <label><input type="radio" name="q3" value="1"> You earn interest on both your deposit and past interest</label>
+        <label><input type="radio" name="q3" value="0"> It stays fixed at ₹10 every year no matter what</label>
+      </div>
+      <button onclick="submitQuiz()">Update My Progress</button>
+      <div class="feedback" id="quizResult">Take the quiz to update your AI Tutor difficulty level!</div>
+    </section>
+
+    <!-- 2. ADAPTIVE AI TUTOR CHATBOT -->
+    <section class="card">
+      <span class="badge" id="aiModeBadge">AI Mode: Simple Analogies</span>
+      <h2>2. Adaptive AI Financial Tutor</h2>
+      <div class="chat-box" id="chatBox">
+        <div class="msg bot"><strong>AI Tutor:</strong> Hi! Ask me about budgeting, saving, compound interest, or UPI safety. I adapt to your quiz score!</div>
+      </div>
+      <div class="chat-input">
+        <input type="text" id="userMsg" placeholder="Ask a money question..." onkeydown="if(event.key==='Enter') sendMessage()" />
+        <button class="btn-secondary" onclick="sendMessage()">Ask</button>
+      </div>
+      <p style="font-size:0.78rem; color:var(--muted); margin:8px 0 0;">
+        Tip: For real live LLM replies, connect <code>sendMessage()</code> to a Gemini/OpenAI backend endpoint and pass <code>studentScore</code> in the system prompt.
+      </p>
+    </section>
+
+    <!-- 3. ₹5,000 ALLOWANCE SIMULATOR -->
+    <section class="card">
+      <span class="badge">Allowance: ₹5,000</span>
+      <h2>3. ₹5,000 Student Budget Simulator</h2>
+      <div class="slider-row">
+        <label>Needs (Food, Travel) <span>₹<span id="needsVal">2500</span></span></label>
+        <input type="range" id="needs" min="0" max="5000" step="100" value="2500" oninput="updateBudget()" />
+      </div>
+      <div class="slider-row">
+        <label>Wants (Snacks, Fun) <span>₹<span id="wantsVal">1000</span></span></label>
+        <input type="range" id="wants" min="0" max="5000" step="100" value="1000" oninput="updateBudget()" />
+      </div>
+      <div class="slider-row">
+        <label>Savings <span>₹<span id="savingsVal">1000</span></span></label>
+        <input type="range" id="savings" min="0" max="5000" step="100" value="1000" oninput="updateBudget()" />
+      </div>
+      <div class="slider-row">
+        <label>Emergency Fund <span>₹<span id="emergencyVal">500</span></span></label>
+        <input type="range" id="emergency" min="0" max="5000" step="100" value="500" oninput="updateBudget()" />
+      </div>
+      <div class="feedback" id="budgetFeedback"></div>
+    </section>
+  </main>
+
+  <script>
+    let studentScore = 40; // Starts at Beginner level
+
+    function getLevelInfo(score) {
+      if (score < 60) return { name: "Beginner", mode: "Simple Analogies" };
+      if (score < 85) return { name: "Intermediate", mode: "Mini-Quizzes & Scenarios" };
+      return { name: "Mastery", mode: "Real-Life Decision Challenges" };
+    }
+
+    function submitQuiz() {
+      let correct = 0;
+      ["q1", "q2", "q3"].forEach((name) => {
+        const picked = document.querySelector(`input[name="${name}"]:checked`);
+        if (picked && picked.value === "1") correct++;
+      });
+      studentScore = Math.round((correct / 3) * 100);
+      const info = getLevelInfo(studentScore);
+      document.getElementById("levelBadge").textContent = `Level: ${info.name} (${studentScore}%)`;
+      document.getElementById("aiModeBadge").textContent = `AI Mode: ${info.mode}`;
+      document.getElementById("quizResult").textContent =
+        `You scored ${studentScore}% (${correct}/3). Your AI Tutor has adapted to ${info.name} mode!`;
+    }
+
+    function adaptiveReply(question, score) {
+      const q = question.toLowerCase();
+      if (score < 60) {
+        if (q.includes("budget") || q.includes("5000") || q.includes("allowance")) {
+          return "[Beginner Analogy] Think of ₹5,000 like 10 slices of pizza: 5 slices go to essential needs (₹2,500), 2 slices to fun wants (₹1,000), 2 slices to savings (₹1,000), and 1 slice to emergencies (₹500).";
+        }
+        if (q.includes("upi") || q.includes("scam") || q.includes("pin")) {
+          return "[Beginner Tip] Never enter your UPI PIN to receive money. Your PIN is only for sending money—like locking your door, not opening it for a stranger.";
+        }
+        return "[Beginner Guide] Start small: track what you spend for one week and set aside even ₹500 right when you get your allowance.";
+      } else if (score < 85) {
+        return `[Intermediate Check @ ${score}%] Good progress! If a friend asks you to share an OTP or click a shortened link for a 'flash sale', what red flag do you spot first—urgency, link trust, or both?`;
+      } else {
+        return `[Mastery Challenge @ ${score}%] Imagine you save ₹1,000/month instead of spending it on snacks. How does starting 2 years earlier in high school change your result compared to starting in college?`;
+      }
+    }
+
+    function sendMessage() {
+      const input = document.getElementById("userMsg");
+      const text = input.value.trim();
+      if (!text) return;
+      const box = document.getElementById("chatBox");
+      box.innerHTML += `<div class="msg user"><strong>You:</strong> ${text}</div>`;
+      const reply = adaptiveReply(text, studentScore);
+      box.innerHTML += `<div class="msg bot"><strong>AI Tutor:</strong> ${reply}</div>`;
+      input.value = "";
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function updateBudget() {
+      const needs = +document.getElementById("needs").value;
+      const wants = +document.getElementById("wants").value;
+      const savings = +document.getElementById("savings").value;
+      const emergency = +document.getElementById("emergency").value;
+
+      document.getElementById("needsVal").textContent = needs;
+      document.getElementById("wantsVal").textContent = wants;
+      document.getElementById("savingsVal").textContent = savings;
+      document.getElementById("emergencyVal").textContent = emergency;
+
+      const total = needs + wants + savings + emergency;
+      const fb = document.getElementById("budgetFeedback");
+
+      if (total !== 5000) {
+        fb.innerHTML = `<strong>Allocated: ₹${total} / ₹5,000</strong> — Adjust sliders so the total equals ₹5,000.`;
+        return;
+      }
+
+      let tip = "Balanced plan! You're protecting your savings and emergency buffer.";
+      if (wants > 1500) tip = "Wants are a bit high—try trimming ₹300–₹500 toward savings.";
+      else if (savings < 800 && emergency < 400) tip = "Low buffer—try keeping at least ₹500–₹1,000 aside for savings & emergencies.";
+
+      fb.innerHTML = `<strong>Total: ₹5,000 (100%)</strong><br>${tip}`;
+    }
+
+    updateBudget();
+  </script>
+</body>
+</html>
